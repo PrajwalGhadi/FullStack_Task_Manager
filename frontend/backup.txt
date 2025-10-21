@@ -1,0 +1,87 @@
+  // Creating a variable for  task and newTask
+  const [allTasks, setAllTasks] = useState([]);
+  const [newTask, setNewTask] = useState("");
+
+  //  Creating a variable for loader
+  const [isLoading, setIsLoading] = useState(true); // bydefault it should be true means data is not received
+  // functions
+  // GET TASKS
+  async function getAllTask() {
+    try {
+      const response = await fetch("http://localhost:3000/api/task");
+
+      if (!response.ok) {
+        throw new Error("HTTP ERROR, STATUS: ", response.ok);
+      }
+
+      // converting the response  into json format
+      let data = await response.json();
+
+      // setting the data in setTask
+      setAllTasks(data.task);
+    } catch (error) {
+      console.log("Message frontend getAllTask: ", error.message);
+    } finally {
+      // Added setTimeout for fancyness to show the spinner
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 1000);
+    }
+  }
+
+  // Insert newTask
+  async function AddTask(e) {
+    try {
+      e.preventDefault();
+      const response = await fetch("http://localhost:3000/api/task", {
+        method: "post",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title: newTask }),
+      });
+
+      if (!response.ok) {
+        return new Error("HTTP Error ! Status: ", response.ok);
+      }
+
+      const data = await response.json();
+      setNewTask("");
+      getAllTask();
+    } catch (error) {
+      console.log("Error from frontend AddTask: ", error.message);
+    }
+  }
+
+  // Update Complete InComplete Task
+  async function ToggleComplete(id) {
+    const response = await fetch(`http://localhost:3000/api/task/${id}`, {
+      method: "PATCH",
+    });
+
+    if (!response.ok) {
+      return new Error("HTTP Error! status: ", response.ok);
+    }
+
+    getAllTask();
+  }
+
+  // Delete Task
+  async function deleteTask(id) {
+    try {
+      const response = await fetch(`http://localhost:3000/api/task/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        return new Error("HTTP Error! status: ", response.ok);
+      }
+
+      getAllTask();
+    } catch (error) {
+      console.log("Error from deleteTask: ", error.message);
+    }
+  }
+
+  // UseEffect to render the GetAllTask at every render
+  useEffect(() => {
+    getAllTask();
+  }, []);
